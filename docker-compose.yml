@@ -1,0 +1,25 @@
+# Banco de dev local — MySQL 8.4 (compatível com o provider "mysql" do Prisma).
+# Produção pode apontar para MariaDB (ver project.context — DR-01). Suba com:
+#   docker compose up -d --wait
+services:
+  db:
+    image: mysql:8.4
+    container_name: aioson-bk-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: aioson_business_kit
+      MYSQL_USER: aioson
+      MYSQL_PASSWORD: aioson_dev_pw
+    ports:
+      - "3306:3306"
+    volumes:
+      - aioson_bk_db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  aioson_bk_db:

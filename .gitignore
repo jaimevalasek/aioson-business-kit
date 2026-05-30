@@ -40,3 +40,17 @@ aioson-models.json
 researchs/
 squad-searches/
 plans/
+
+# Next.js / Node (Aioson Business Kit app)
+/node_modules
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+# Env & secrets (SEC-SBD-05 — nunca commitar)
+.env
+.env*.local
+.env.local
+# Prisma
+/prisma/*.db

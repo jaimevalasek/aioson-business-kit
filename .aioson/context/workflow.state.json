@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "mode": "project",
+  "classification": "MEDIUM",
+  "sequence": [
+    "setup",
+    "product",
+    "analyst",
+    "architect",
+    "ux-ui",
+    "pm",
+    "orchestrator",
+    "dev",
+    "qa"
+  ],
+  "current": null,
+  "next": "analyst",
+  "completed": [
+    "setup",
+    "product"
+  ],
+  "skipped": [],
+  "featureSlug": null,
+  "detour": null,
+  "updatedAt": "2026-05-29T15:15:00.163Z"
+}

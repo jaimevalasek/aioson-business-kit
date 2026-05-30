@@ -7,8 +7,8 @@ framework_installed: false
 classification: "MEDIUM"
 interaction_language: "pt-BR"
 conversation_language: "pt-BR"
-design_skill: ""
-test_runner: ""
+design_skill: "aioson-design-system"
+test_runner: "vitest"
 web3_enabled: false
 web3_networks: ""
 contract_framework: ""
