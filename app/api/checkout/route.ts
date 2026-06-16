@@ -25,15 +25,28 @@ export async function POST(req: Request) {
   // estiver inacessível, cai pro preço local pra não travar a venda.
   let pricedProduct = product;
   const canonical = await getStorePrice(product.aiosonAppId);
-  if (canonical.ok && canonical.data.priceInCents && canonical.data.priceInCents > 0) {
+  if (canonical.ok) {
+    // Fonte respondeu (M-03/SF-alrs-03 do kit): exigir que o app seja MESMO pago na
+    // loja, com preço > 0. Senão recusa — não vende ao preço local divergindo da loja.
+    if (canonical.data.visibility !== "PAID" || !canonical.data.priceInCents || canonical.data.priceInCents <= 0) {
+      return NextResponse.json(
+        {
+          error:
+            "Este app não está configurado como pago na loja (aioson.com). Ajuste visibilidade/preço lá antes de vender.",
+        },
+        { status: 409 },
+      );
+    }
     pricedProduct = {
       ...product,
       priceAmount: canonical.data.priceInCents,
       stripePriceId: null,
     };
   } else {
+    // Fonte inacessível (rede/indisponibilidade): cai pro preço local pra não travar a
+    // venda numa indisponibilidade transitória. Tradeoff de produto (fail-open no outage).
     console.warn(
-      `[checkout] preço canônico do aioson.com indisponível p/ "${product.aiosonAppId}" — usando preço local.`,
+      `[checkout] preço canônico do aioson.com indisponível p/ "${product.aiosonAppId}" (${canonical.error}) — usando preço local.`,
     );
   }
 
