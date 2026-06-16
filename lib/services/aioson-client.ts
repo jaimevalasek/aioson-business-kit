@@ -108,3 +108,39 @@ export function listCommissions(): Promise<AiosonResult<CommissionInvoice[]>> {
 export function testConnection(): Promise<AiosonResult<DevApp[]>> {
   return listApps();
 }
+
+// ── Preço da fonte única (app-licensing-revenue-share Fase 5, BR-01) ──
+// O aioson.com é a fonte única do preço do app (loja). O checkout do kit puxa
+// daqui em vez de confiar no preço local — assim loja e checkout não divergem.
+// Endpoint público (GET /api/store/systems/{slug}); não precisa de assinatura.
+export type StorePrice = {
+  priceInCents: number | null;
+  visibility: string; // FREE | PAID | PRIVATE
+  currency: string;
+};
+
+export async function getStorePrice(slug: string): Promise<AiosonResult<StorePrice>> {
+  const { apiUrl } = await resolveConfig();
+  const base = new URL(apiUrl);
+  assertHttpsAllowed(base);
+  try {
+    const res = await fetch(new URL(`/api/store/systems/${encodeURIComponent(slug)}`, base), {
+      cache: "no-store",
+    });
+    const text = await res.text();
+    const json = text ? JSON.parse(text) : null;
+    if (!res.ok || !json?.ok) {
+      return { ok: false, status: res.status, error: json?.error ?? res.statusText };
+    }
+    return {
+      ok: true,
+      data: {
+        priceInCents: typeof json.priceInCents === "number" ? json.priceInCents : null,
+        visibility: typeof json.visibility === "string" ? json.visibility : "FREE",
+        currency: "BRL",
+      },
+    };
+  } catch (e) {
+    return { ok: false, status: 0, error: e instanceof Error ? e.message : "Erro de rede" };
+  }
+}
